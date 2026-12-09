@@ -1,3 +1,12 @@
+import type { ExerciseType } from './api/learning'
+
+export const exerciseTypes: Record<ExerciseType, string> = {
+  multiple_choice: 'Выбор ответа',
+  fill_gap: 'Заполнить пропуск',
+  translate: 'Перевод',
+  word_order: 'Порядок слов',
+}
+
 const DAY = 24 * 60 * 60 * 1000
 
 /** «сегодня», «завтра», «через 6 дней» — когда слово снова появится в повторении. */

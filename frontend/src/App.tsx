@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
-import { GuestOnly, RequireAuth } from './auth/guards'
+import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards'
 import { AppLayout } from './components/AppLayout'
+import { AdminCoursePage, AdminTopicPage, NewTopicPage } from './pages/AdminCoursePage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -24,6 +25,11 @@ export default function App() {
           </Route>
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
+              <Route element={<RequireAdmin />}>
+                <Route path="/admin" element={<AdminCoursePage />} />
+                <Route path="/admin/topics/new" element={<NewTopicPage />} />
+                <Route path="/admin/topics/:topicId" element={<AdminTopicPage />} />
+              </Route>
               <Route path="/" element={<HomePage />} />
               <Route path="/topics/:topicId" element={<TopicPage />} />
               <Route path="/vocabulary" element={<VocabularyPage />} />

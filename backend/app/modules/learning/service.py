@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import ExerciseType
@@ -62,7 +62,7 @@ async def get_topic(session: AsyncSession, topic_id: int, user_id: int) -> Topic
             select(Exercise).where(Exercise.topic_id == topic_id).order_by(Exercise.id)
         )
     ).all()
-    answers = await _answers_by_exercise(session, [e.id for e in exercises])
+    answers = await answers_by_exercise(session, [e.id for e in exercises])
     solved = set(
         await session.scalars(
             select(Attempt.exercise_id)
@@ -94,7 +94,7 @@ async def submit_attempt(
     if exercise is None:
         return None
 
-    answers = (await _answers_by_exercise(session, [exercise_id])).get(exercise_id, [])
+    answers = (await answers_by_exercise(session, [exercise_id])).get(exercise_id, [])
     correct = [a.text for a in answers if a.is_correct]
     ok = checking.is_correct(data.answer, correct)
 
@@ -125,7 +125,7 @@ async def submit_attempt(
 
 async def result_for_attempt(session: AsyncSession, attempt: Attempt) -> AttemptResult:
     exercise = await session.get(Exercise, attempt.exercise_id)
-    answers = (await _answers_by_exercise(session, [attempt.exercise_id])).get(
+    answers = (await answers_by_exercise(session, [attempt.exercise_id])).get(
         attempt.exercise_id, []
     )
     correct = [a.text for a in answers if a.is_correct]
@@ -148,7 +148,7 @@ async def read_exercise(session: AsyncSession, exercise_id: int) -> ExerciseRead
     exercise = await session.get(Exercise, exercise_id)
     if exercise is None:
         return None
-    answers = (await _answers_by_exercise(session, [exercise_id])).get(exercise_id, [])
+    answers = (await answers_by_exercise(session, [exercise_id])).get(exercise_id, [])
     return _to_read(exercise, answers, False)
 
 
@@ -163,7 +163,17 @@ async def attempt_counts(session: AsyncSession, user_id: int) -> tuple[int, int]
     return total, correct
 
 
-async def _answers_by_exercise(
+async def replace_answers(
+    session: AsyncSession, exercise_id: int, correct: list[str], options: list[str] | None
+) -> None:
+    await session.execute(delete(ExerciseAnswer).where(ExerciseAnswer.exercise_id == exercise_id))
+    session.add_all(
+        ExerciseAnswer(exercise_id=exercise_id, text=value, is_correct=value in correct)
+        for value in options or correct
+    )
+
+
+async def answers_by_exercise(
     session: AsyncSession, exercise_ids: list[int]
 ) -> dict[int, list[ExerciseAnswer]]:
     rows = await session.scalars(

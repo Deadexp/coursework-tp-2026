@@ -17,7 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import SessionLocal
 from app.core.enums import CefrLevel, ExerciseType
-from app.modules.learning.models import ErrorType, Exercise, ExerciseAnswer, Topic
+from app.modules.learning.models import ErrorType, Exercise, Topic
+from app.modules.learning.service import replace_answers
 from app.modules.vocabulary.models import TopicWord, Word
 from app.modules.vocabulary.modules_models import ModuleWord, VocabularyModule
 from app.modules.vocabulary.schemas import LOCAL_IMAGE_PATTERN
@@ -166,10 +167,19 @@ async def seed(
 
 
 async def _upsert_topic(session: AsyncSession, data: TopicIn) -> Topic:
-    topic = await session.scalar(select(Topic).where(Topic.title == data.title))
+    topic = await session.scalar(
+        select(Topic).where(Topic.seed_title == data.title).with_for_update()
+    )
+    if topic is None:
+        topic = await session.scalar(
+            select(Topic).where(Topic.title == data.title).with_for_update()
+        )
+    if topic is not None and topic.admin_edited:
+        return topic
     if topic is None:
         topic = Topic(title=data.title)
         session.add(topic)
+    topic.seed_title = data.title
     topic.cefr_level = data.cefr_level
     topic.position = data.position
     topic.theory = data.theory
@@ -236,25 +246,28 @@ async def _upsert_exercise(
     session: AsyncSession, topic_id: int, data: ExerciseIn, error_type: ErrorType | None
 ) -> None:
     exercise = await session.scalar(
-        select(Exercise).where(Exercise.topic_id == topic_id, Exercise.prompt == data.prompt)
+        select(Exercise)
+        .where(Exercise.topic_id == topic_id, Exercise.seed_prompt == data.prompt)
+        .with_for_update()
     )
+    if exercise is None:
+        exercise = await session.scalar(
+            select(Exercise)
+            .where(Exercise.topic_id == topic_id, Exercise.prompt == data.prompt)
+            .with_for_update()
+        )
+    if exercise is not None and exercise.admin_edited:
+        return
     if exercise is None:
         exercise = Exercise(topic_id=topic_id, prompt=data.prompt)
         session.add(exercise)
+    exercise.seed_prompt = data.prompt
     exercise.type = data.type
     exercise.explanation = data.explanation
     exercise.error_type_id = error_type.id if error_type else None
     await session.flush()
 
-    # Варианты ответа пересоздаём целиком: на них никто не ссылается.
-    await session.execute(delete(ExerciseAnswer).where(ExerciseAnswer.exercise_id == exercise.id))
-    if data.type == ExerciseType.MULTIPLE_CHOICE:
-        answers = [(text, text in data.correct) for text in data.options or []]
-    else:
-        answers = [(text, True) for text in data.correct]
-    session.add_all(
-        ExerciseAnswer(exercise_id=exercise.id, text=text, is_correct=ok) for text, ok in answers
-    )
+    await replace_answers(session, exercise.id, data.correct, data.options)
 
 
 async def main() -> None:

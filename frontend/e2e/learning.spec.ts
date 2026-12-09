@@ -30,7 +30,7 @@ function exercise(page: Page, prompt: string) {
 
 test('курс: тема, теория и все виды упражнений', async ({ page }) => {
   await signUp(page)
-  await expect(page.locator('.topic-row')).toHaveCount(5)
+  await expect(page.locator('.topic-row').filter({ hasText: 'Present Simple' })).toHaveCount(1)
 
   await page
     .getByRole('link', { name: /Present Simple/ })

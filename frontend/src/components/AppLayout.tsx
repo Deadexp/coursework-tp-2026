@@ -25,6 +25,7 @@ export function AppLayout() {
               {link.label}
             </NavLink>
           ))}
+          {user?.is_admin && <NavLink to="/admin">Админка</NavLink>}
         </nav>
         <div className="topbar-user">
           <span className="topbar-name">{user?.display_name}</span>

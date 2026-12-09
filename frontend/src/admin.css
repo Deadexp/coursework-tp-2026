@@ -1,0 +1,133 @@
+.admin-heading,
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-heading {
+  justify-content: space-between;
+}
+.admin-count {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.9em;
+  margin-inline-start: 0.25rem;
+}
+.admin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.admin-list li + li {
+  border-top: 1px solid var(--border);
+}
+.admin-list li > :is(a, button) {
+  display: flex;
+  width: 100%;
+  gap: 1rem;
+  align-items: center;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  padding: 1rem 1.15rem;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.admin-list li > :is(a, button):hover,
+.admin-list li > :is(a, button):focus-visible {
+  background: var(--accent-soft);
+  text-decoration: none;
+  outline-offset: -3px;
+}
+.admin-number {
+  min-width: 2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.admin-item {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.admin-item small,
+.admin-form label .muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+.admin-form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-form legend {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  padding: 0;
+}
+.admin-form label,
+.admin-choices {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.admin-form :is(input:not([type='checkbox']), textarea, select) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 400;
+}
+.admin-form textarea {
+  resize: vertical;
+}
+.admin-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.admin-choice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+.admin-choice input[type='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--accent);
+}
+.admin-choices .button-link {
+  justify-self: start;
+}
+.admin-notice {
+  border-left: 3px solid var(--success);
+  background: var(--success-soft);
+  color: var(--text);
+  padding: 0.65rem 1rem;
+}
+@media (max-width: 540px) {
+  .admin-pair {
+    grid-template-columns: 1fr;
+  }
+  .admin-form {
+    padding: 1rem;
+  }
+  .admin-number {
+    min-width: 1rem;
+  }
+}
