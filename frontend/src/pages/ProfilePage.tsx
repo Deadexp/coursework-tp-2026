@@ -4,6 +4,7 @@ import { listTopics } from '../api/learning'
 import { placementHistory } from '../api/placement'
 import { getProgress } from '../api/profile'
 import { useAuth } from '../auth/context'
+import { ProfileIdentity } from '../components/ProfileIdentity'
 import { ProgressBar } from '../components/ProgressBar'
 import { ReminderSettings } from '../components/ReminderSettings'
 import { useApi } from '../hooks/useApi'
@@ -14,6 +15,15 @@ const percent = (correct: number, total: number) =>
 
 export function ProfilePage() {
   const { user } = useAuth()
+  return (
+    <div className="stack-lg">
+      {user && <ProfileIdentity key={user.id} user={user} />}
+      <ProfileLearning />
+    </div>
+  )
+}
+
+function ProfileLearning() {
   const load = useCallback(async () => {
     const [progress, topics, history] = await Promise.all([
       getProgress(),
@@ -41,18 +51,12 @@ export function ProfilePage() {
 
   return (
     <div className="stack-lg">
-      <header className="hello">
-        <div>
-          <p className="eyebrow">Личный кабинет</p>
-          <h1>{user?.display_name}</h1>
-          <p className="muted">
-            {user?.email} · Уровень <span className="badge">{progress.level}</span>
-          </p>
-        </div>
+      <div className="profile-section-heading">
+        <h2>Статистика обучения</h2>
         <button className="button-ghost" disabled={loading} onClick={() => void reload()}>
           {loading ? 'Обновляем…' : 'Обновить статистику'}
         </button>
-      </header>
+      </div>
 
       {error && (
         <p className="alert" role="alert">

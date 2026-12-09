@@ -42,9 +42,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (tokenStorage.get() === token) setUser(updatedUser)
   }, [])
 
+  const saveProfile = useCallback(async (displayName: string | null, avatar: File | null) => {
+    const token = tokenStorage.get()
+    const updatedUser = await api.updateProfile(displayName, avatar)
+    if (token && tokenStorage.get() === token) setUser(updatedUser)
+  }, [])
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser],
+    () => ({ user, loading, login, register, logout, refreshUser, saveProfile }),
+    [user, loading, login, register, logout, refreshUser, saveProfile],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

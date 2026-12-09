@@ -1,3 +1,5 @@
+from base64 import b64encode
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -5,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.enums import CefrLevel
 from app.core.security import hash_password, verify_password
 from app.modules.users.models import User
-from app.modules.users.schemas import UserCreate
+from app.modules.users.schemas import UserCreate, UserRead
 
 # Хэш для проверки, когда пользователя нет: время ответа не выдаёт, зарегистрирован ли email.
 _DUMMY_HASH = hash_password("dummy-password")
@@ -51,3 +53,25 @@ async def set_level(
     if commit:
         await session.commit()
     return user.cefr_level
+
+
+async def read_profile(session: AsyncSession, user: User) -> UserRead:
+    # Other authenticated routes only need the identity, not the JPEG.
+    await session.refresh(user, attribute_names=["avatar_data", "display_name"])
+    profile = UserRead.model_validate(user)
+    if user.avatar_data is not None:
+        profile.avatar_url = "data:image/jpeg;base64," + b64encode(user.avatar_data).decode("ascii")
+    return profile
+
+
+async def update_profile(
+    session: AsyncSession, user: User, display_name: str | None, avatar: bytes | None
+) -> UserRead:
+    if display_name is not None:
+        user.display_name = display_name
+    if avatar is not None:
+        user.avatar_data = avatar
+    await session.flush()
+    profile = await read_profile(session, user)
+    await session.commit()
+    return profile

@@ -17,6 +17,7 @@ class UserRead(BaseModel):
     id: int
     email: str
     display_name: str
+    avatar_url: str | None = None
     cefr_level: CefrLevel
     is_admin: bool
     created_at: datetime

@@ -49,3 +49,32 @@ test('тест сохраняет черновик, результат и при
   await page.getByRole('link', { name: '← Личный кабинет', exact: true }).click()
   await expect(page.getByText('Результат применён', { exact: false })).toBeVisible()
 })
+
+test('ученик сохраняет имя и аватарку в своём профиле', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await register(page)
+  await page.getByRole('link', { name: 'Личный кабинет', exact: true }).click()
+  await page.getByRole('button', { name: 'Редактировать профиль' }).click()
+  await page.getByLabel('Имя', { exact: true }).fill('Лена')
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVCsAAAAASUVORK5CYII=',
+    'base64',
+  )
+  await page
+    .getByLabel('Фотография профиля')
+    .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: png })
+  await expect(page.getByRole('img', { name: 'Фото профиля' })).toHaveAttribute('src', /^blob:/)
+  await page.getByRole('button', { name: 'Сохранить изменения' }).click()
+  await expect(page.getByRole('status')).toContainText('Профиль сохранён')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Лена', exact: true })).toBeVisible()
+  const avatar = page.getByRole('img', { name: 'Фото профиля' })
+  await expect(avatar).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+  await expect(avatar).toHaveJSProperty('naturalWidth', 1)
+  await page.getByRole('button', { name: 'Редактировать профиль' }).click()
+  await page.getByLabel('Имя', { exact: true }).fill('Черновик')
+  await page.getByRole('button', { name: 'Отмена' }).click()
+  await page.getByRole('link', { name: 'Курс', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Привет, Лена!' })).toBeVisible()
+})
