@@ -19,3 +19,8 @@ export function GuestOnly() {
   if (user) return <Navigate to="/" replace />
   return <Outlet />
 }
+
+export function RequireAdmin() {
+  const { user } = useAuth()
+  return user?.is_admin ? <Outlet /> : <Navigate to="/" replace />
+}

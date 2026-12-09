@@ -87,6 +87,7 @@ erDiagram
     exercises |o--o{ lesson_plan_items : ""
 
     users {
+        boolean is_admin
         bigint id PK
         text email UK
         text password_hash
@@ -101,6 +102,8 @@ erDiagram
         timestamptz expires_at
     }
     topics {
+        text seed_title UK
+        boolean admin_edited
         bigint id PK
         text title UK
         text theory "текст урока, markdown"
@@ -108,6 +111,8 @@ erDiagram
         int position "порядок в курсе"
     }
     exercises {
+        text seed_prompt
+        boolean admin_edited
         bigint id PK
         bigint topic_id FK
         bigint error_type_id FK "NULL: какой навык проверяет"
@@ -675,3 +680,5 @@ Downgrade удаляет восемь новых таблиц, локальны�
 Существующий ENUM `cefr_level` не удаляется, поскольку принадлежит базовой схеме.
 На рабочей пользовательской базе этот откат не выполнялся; данные новых модулей
 при реальном downgrade были бы потеряны вместе с их таблицами.
+
+Права на редактирование курса задаёт `users.is_admin` (по умолчанию false). Импорт находит исходные темы по уникальному `seed_title`, задания — по паре `(topic_id, seed_prompt)`. У созданных вручную материалов ключ импорта пуст. После изменения в админке флаг `admin_edited` сохраняет авторскую редакцию при повторном импорте. Попытки продолжают ссылаться на прежние идентификаторы заданий.

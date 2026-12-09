@@ -9,10 +9,12 @@ test.beforeEach(async ({ page }) => {
         email: 'ui@example.com',
         display_name: 'Анна',
         cefr_level: 'A1',
+        is_admin: false,
         created_at: '2030-01-01T00:00:00Z',
       },
     }),
   )
+  await page.route('**/api/vocabulary/modules', (route) => route.fulfill({ json: [] }))
   await page.route('**/api/vocabulary', (route) => route.fulfill({ json: [] }))
 })
 

@@ -18,6 +18,7 @@ class UserRead(BaseModel):
     email: str
     display_name: str
     cefr_level: CefrLevel
+    is_admin: bool
     created_at: datetime
 
 

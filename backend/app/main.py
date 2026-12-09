@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 import app.models  # noqa: F401 — регистрирует все модели, чтобы внешние ключи между модулями находили таблицы
 from app.llm import LLMError, LLMRefusalError
 from app.modules.dialogs.router import router as dialogs_router
+from app.modules.learning.admin_router import router as admin_router
 from app.modules.learning.grammar_router import router as grammar_router
 from app.modules.learning.router import router as learning_router
 from app.modules.placement.router import router as placement_router
@@ -17,6 +18,7 @@ from app.modules.vocabulary.router import router as vocabulary_router
 
 app = FastAPI(title="English Learning API")
 app.include_router(users_router)
+app.include_router(admin_router)
 app.include_router(telegram_router)
 app.include_router(placement_router)
 app.include_router(reminders_router)

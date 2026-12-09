@@ -5,6 +5,7 @@ export type User = {
   email: string
   display_name: string
   cefr_level: string
+  is_admin: boolean
   created_at: string
 }
 

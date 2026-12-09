@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, UniqueConstraint, Uuid
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, UniqueConstraint, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAt, IntPK
@@ -12,6 +12,8 @@ class Topic(Base):
 
     id: Mapped[IntPK]
     title: Mapped[str] = mapped_column(unique=True)
+    seed_title: Mapped[str | None] = mapped_column(unique=True)
+    admin_edited: Mapped[bool] = mapped_column(server_default=false())
     theory: Mapped[str]
     cefr_level: Mapped[CefrLevel] = mapped_column(pg_enum(CefrLevel, "cefr_level"))
     position: Mapped[int] = mapped_column(Integer, unique=True)
@@ -19,13 +21,18 @@ class Topic(Base):
 
 class Exercise(Base):
     __tablename__ = "exercises"
-    __table_args__ = (UniqueConstraint("topic_id", "prompt"),)
+    __table_args__ = (
+        UniqueConstraint("topic_id", "prompt"),
+        UniqueConstraint("topic_id", "seed_prompt"),
+    )
 
     id: Mapped[IntPK]
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"), index=True)
     # Какой навык проверяет упражнение: неверный ответ записывается как ошибка этого типа.
     error_type_id: Mapped[int | None] = mapped_column(ForeignKey("error_types.id"))
     type: Mapped[ExerciseType] = mapped_column(pg_enum(ExerciseType, "exercise_type"))
+    seed_prompt: Mapped[str | None]
+    admin_edited: Mapped[bool] = mapped_column(server_default=false())
     prompt: Mapped[str]
     explanation: Mapped[str | None]
 
