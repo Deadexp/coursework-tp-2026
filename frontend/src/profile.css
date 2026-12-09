@@ -171,3 +171,103 @@
     align-items: flex-start;
   }
 }
+
+.profile-identity {
+  display: grid;
+  gap: 1.25rem;
+}
+.profile-identity-head,
+.profile-section-heading,
+.profile-person,
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.profile-identity-head,
+.profile-section-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.profile-person {
+  flex: 1 1 17rem;
+  min-width: 0;
+}
+.profile-person-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-person-text h1 {
+  margin: 0.2rem 0 0.4rem;
+}
+.profile-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.profile-initials {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.profile-editor {
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+}
+.profile-editor fieldset {
+  display: grid;
+  gap: 1.2rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.profile-editor legend {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin-bottom: 1rem;
+  padding: 0;
+}
+.profile-upload {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.profile-upload label {
+  font-weight: 600;
+}
+.profile-upload input {
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+}
+.profile-upload input::file-selector-button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.4rem 0.6rem;
+}
+.profile-editor .field {
+  max-width: 28rem;
+}
+.profile-saved {
+  color: var(--success);
+}
+@media (max-width: 640px) {
+  .profile-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .profile-person,
+  .profile-photo-row {
+    gap: 0.7rem;
+  }
+}

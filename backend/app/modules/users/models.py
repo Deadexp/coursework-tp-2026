@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, false
+from sqlalchemy import ForeignKey, LargeBinary, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, CreatedAt, IntPK
@@ -15,6 +15,7 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(server_default=false())
     password_hash: Mapped[str]
     display_name: Mapped[str]
+    avatar_data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     cefr_level: Mapped[CefrLevel] = mapped_column(
         pg_enum(CefrLevel, "cefr_level"), server_default=CefrLevel.A1.value
     )

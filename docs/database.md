@@ -87,6 +87,7 @@ erDiagram
     exercises |o--o{ lesson_plan_items : ""
 
     users {
+        bytea avatar_data "JPEG до 256 × 256, NULL до загрузки"
         boolean is_admin
         bigint id PK
         text email UK
