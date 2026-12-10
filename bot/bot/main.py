@@ -21,6 +21,7 @@ CONNECTED_COMMANDS = [
     ("talk", "Разговор с Эммой"),
     ("stats", "Статистика"),
     ("help", "Помощь"),
+    ("privacy", "Политика обработки данных"),
 ]
 
 
@@ -41,7 +42,7 @@ async def main() -> None:
         from bot.demo import DemoClient
         from bot.demo_handlers import make_demo_router
 
-        dispatcher.include_router(make_demo_router(DemoClient()))
+        dispatcher.include_router(make_demo_router(DemoClient(), settings.website_url))
     else:
         from bot.api_client import BackendClient
         from bot.connected_handlers import make_connected_router
@@ -70,6 +71,7 @@ async def main() -> None:
                 ("stop", "Закончить занятие"),
                 ("link", "О связи с сайтом"),
                 ("help", "Помощь"),
+                ("privacy", "Политика обработки данных"),
             ]
             if not args.demo:
                 commands = CONNECTED_COMMANDS

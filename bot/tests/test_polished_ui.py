@@ -47,7 +47,7 @@ class PolishedUITests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             [command for command, _ in CONNECTED_COMMANDS],
-            ["start", "dictionary", "quiz", "talk", "stats", "help"],
+            ["start", "dictionary", "quiz", "talk", "stats", "help", "privacy"],
         )
         home = await self.send("/start")
         self.assertNotIn("подключённый режим", home.text)

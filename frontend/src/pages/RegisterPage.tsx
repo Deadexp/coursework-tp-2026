@@ -101,6 +101,9 @@ export function RegisterPage() {
           onChange={update('confirm')}
           error={errors.confirm}
         />
+        <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+          Политика обработки персональных данных
+        </Link>
         <button className="button-primary" type="submit" disabled={submitting}>
           {submitting ? 'Создаём аккаунт…' : 'Создать аккаунт'}
         </button>

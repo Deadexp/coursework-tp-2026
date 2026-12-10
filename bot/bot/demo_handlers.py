@@ -60,6 +60,7 @@ HELP = (
     "/level — выбрать уровень A1–C2; пока задания одинаковы для всех уровней.\n"
     "/progress — посмотреть результаты.\n"
     "/link — информация о будущей связи с сайтом.\n\n"
+    "/privacy — политика обработки персональных данных.\n\n"
     "Как управлять занятием\n"
     "/stop — закончить текущее занятие.\n"
     "/start — открыть главное меню и закончить текущее занятие.\n"
@@ -97,7 +98,7 @@ def step_heading(flow: Flow) -> str:
     return f"{TITLES[flow.mode]} · {flow.position + 1} из {len(flow.words)}"
 
 
-def make_demo_router(client: DemoClient) -> Router:
+def make_demo_router(client: DemoClient, website_url: str) -> Router:
     router = Router()
     router.message.filter(F.chat.type == ChatType.PRIVATE)
     router.callback_query.filter(F.message.chat.type == ChatType.PRIVATE)
@@ -200,12 +201,22 @@ def make_demo_router(client: DemoClient) -> Router:
             "В словаре 8 слов. Связи с сайтом и базой данных нет. "
             "Результаты хранятся только до остановки программы.\n\n"
             "Нажми кнопку в меню внизу. /help — подробная помощь. "
-            "/stop — закончить текущее занятие.",
+            "/stop — закончить текущее занятие.\n\n"
+            "/privacy — политика обработки персональных данных.",
             reply_markup=MENU,
         )
 
     async def run_action(message: Message, action: str) -> None:
         user_id = message.from_user.id
+        if action == "privacy":
+            await message.answer(
+                "Политика обработки персональных данных\n\n"
+                "В автономной демоверсии бот использует числовой идентификатор Telegram, "
+                "чтобы хранить в памяти ваш уровень и результаты упражнений до остановки бота. "
+                "Сообщения проходят через Telegram. Связь с сайтом и ИИ в этом режиме отключена.\n\n"
+                f"Политика сайта и подключённого бота — {website_url.rstrip('/')}/privacy"
+            )
+            return
         learner = client.learner(user_id)
         if action == "help":
             await message.answer(HELP + resume_hint(user_id), reply_markup=MENU)
@@ -311,7 +322,7 @@ def make_demo_router(client: DemoClient) -> Router:
 
     @router.message(Command(
         "help", "review", "quiz", "difficult", "daily", "talk", "level", "progress",
-        "stop", "link",
+        "stop", "link", "privacy",
     ))
     async def command(message: Message) -> None:
         action = message.text.split()[0].split("@")[0][1:]

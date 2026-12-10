@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 import { Link, useParams } from 'react-router'
 import { finishDialog, getDialog, sendMessage, type DialogMessage } from '../api/ai'
 import { useApi } from '../hooks/useApi'
+import { EmmaNotice } from '../components/EmmaNotice'
 
 export function TalkPage() {
   const dialogId = Number(useParams().dialogId)
@@ -101,6 +102,7 @@ export function TalkPage() {
         </p>
       )}
 
+      {!finished && !dialog.messages.some((m) => m.role === 'user') && <EmmaNotice />}
       {finished ? (
         <section className="panel stack">
           <h2>Отзыв наставника</h2>

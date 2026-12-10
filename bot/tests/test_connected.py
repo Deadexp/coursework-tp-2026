@@ -104,6 +104,8 @@ class ConnectedTests(unittest.IsolatedAsyncioTestCase):
         if self.status != 200:
             return httpx.Response(self.status, json={"detail": "private internal details"})
         path = request.url.path
+        if path == "/privacy":
+            return httpx.Response(200, json="## Доступ и удаление\n\nТекст политики.")
         if path == "/telegram/link":
             self.linked = True
             return httpx.Response(200, json={"display_name": "Learner"})
@@ -348,6 +350,8 @@ class ConnectedTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_talk_keeps_replies_corrections_and_finishes_once(self):
         menu = await self.send("/talk")
+        self.assertIn("DeepSeek через OpenRouter", menu.text)
+        self.assertFalse(any(r.method == "POST" for r in self.calls))
         choose = self.button(menu, "talkstart")
         opening = await self.click(menu, choose)
         self.assertIn("What would you like?", opening.text)
@@ -367,6 +371,18 @@ class ConnectedTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sum(r.url.path.endswith("/finish") for r in self.calls), 1)
         self.assertTrue(all(r.headers["X-Telegram-ID"] == str(SENDER) for r in self.calls))
         self.assertNotIn((SENDER, reply.message_id), self.session.deleted)
+
+    async def test_privacy_available_before_linking_and_during_scenario_selection(self):
+        self.linked = False
+        self.assertIn("http://site.test/privacy", (await self.send("/start")).text)
+        policy = await self.send("/privacy")
+        self.assertIn("Текст политики.", policy.text)
+        self.assertNotIn("X-Telegram-ID", self.calls[-1].headers)
+        self.linked = True
+        menu = await self.send("/talk")
+        await self.send("/privacy")
+        opening = await self.click(menu, self.button(menu, "talkstart"))
+        self.assertIn("What would you like?", opening.text)
 
     async def test_groups_are_ignored(self):
         await self.send("/dictionary", chat_type="group")

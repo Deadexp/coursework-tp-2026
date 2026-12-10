@@ -224,6 +224,12 @@ class BackendClient:
         result = await self._request("GET", "/telegram/me", sender)
         return self._display_name(result)
 
+    async def privacy_policy(self) -> str:
+        result = await self._request("GET", "/privacy", None)
+        if not isinstance(result, str) or not result.strip():
+            raise BackendError(502)
+        return result
+
     async def dialog_scenarios(self, sender: int) -> list[DialogScenario]:
         result = await self._request("GET", "/dialogs/scenarios", sender)
         if not isinstance(result, list):

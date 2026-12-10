@@ -1,7 +1,10 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 import app.models  # noqa: F401 — регистрирует все модели, чтобы внешние ключи между модулями находили таблицы
+from app.core.config import settings
 from app.llm import LLMError, LLMRefusalError
 from app.modules.dialogs.router import router as dialogs_router
 from app.modules.learning.admin_router import router as admin_router
@@ -29,6 +32,17 @@ app.include_router(vocabulary_router)
 app.include_router(practice_router)
 app.include_router(dialogs_router)
 app.include_router(recommendations_router)
+
+
+@app.get("/privacy")
+def privacy_policy() -> str:
+    contact = (
+        f"Контакт для обращений — {settings.privacy_contact}."
+        if settings.privacy_contact
+        else "На учебном показе можно обратиться к организатору, который предоставил вам доступ."
+    )
+    template = Path(__file__).with_name("privacy.md").read_text(encoding="utf-8")
+    return template.format(operator=settings.privacy_operator, contact=contact)
 
 
 @app.exception_handler(LLMError)

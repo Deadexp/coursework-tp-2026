@@ -114,7 +114,7 @@ class DemoConversationTests(unittest.IsolatedAsyncioTestCase):
         self.session = FakeTelegram()
         self.bot = Bot(token="123456:synthetic_demo_test_token", session=self.session)
         self.dp = Dispatcher(events_isolation=SimpleEventIsolation())
-        self.dp.include_router(make_demo_router(self.client))
+        self.dp.include_router(make_demo_router(self.client, "https://site.test"))
         self.update_id = 0
 
     async def asyncTearDown(self) -> None:
@@ -180,6 +180,8 @@ class DemoConversationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("8 слов", reply.text)
         reply = await self.send("Помощь")
         self.assertIn("/review", reply.text)
+        policy = await self.send("/privacy")
+        self.assertIn("https://site.test/privacy", policy.text)
         await self.send("Поговорить на английском")
         self.assertIn("LLM пока не подключена", self.session.sent[-1].text)
         await self.send("/link")
