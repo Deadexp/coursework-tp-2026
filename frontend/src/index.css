@@ -640,6 +640,10 @@ a.button-ghost {
   line-height: 1.65;
 }
 
+.privacy-policy h2 {
+  margin-top: 1.5rem;
+}
+
 .prose h1 {
   margin-bottom: 1rem;
   font-size: 1.4rem;

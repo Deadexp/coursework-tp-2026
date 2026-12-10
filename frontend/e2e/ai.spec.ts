@@ -80,6 +80,7 @@ test('разговор с собеседником: ответ, исправле
     .getByRole('link', { name: 'Собеседник' })
     .click()
   await expect(page.getByRole('button', { name: /В кафе/ })).toBeVisible() // сценарии — настоящие, с сервера
+  await expect(page.getByText(/отправляются в DeepSeek через OpenRouter/)).toBeVisible()
   await page.getByRole('button', { name: /В кафе/ }).click()
 
   await expect(page).toHaveURL('/talk/7')
@@ -116,6 +117,7 @@ test('ИИ недоступен: понятная ошибка, текст со�
 
   await signUp(page)
   await page.goto('/talk/8')
+  await expect(page.getByText(/отправляются в DeepSeek через OpenRouter/)).toBeVisible()
   await page.getByLabel('Ваше сообщение').fill('Hello there')
   await page.getByRole('button', { name: 'Отправить' }).click()
 

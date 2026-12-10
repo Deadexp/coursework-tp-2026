@@ -15,6 +15,18 @@ async function registerUser(page: Page, email: string, name = 'Анна') {
   await page.getByRole('button', { name: 'Создать аккаунт' }).click()
 }
 
+test('политика доступна до регистрации, введённое имя сохраняется', async ({ page }) => {
+  await page.goto('/register')
+  await page.getByLabel('Имя').fill('Анна')
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('link', { name: 'Политика обработки персональных данных' }).click()
+  const policy = await popup
+  await expect(policy).toHaveURL('/privacy')
+  await expect(policy.getByRole('heading', { name: 'Доступ, хранение и удаление' })).toBeVisible()
+  await policy.close()
+  await expect(page.getByLabel('Имя')).toHaveValue('Анна')
+})
+
 test('регистрация сразу пускает в личный кабинет', async ({ page }) => {
   await registerUser(page, uniqueEmail())
 

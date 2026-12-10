@@ -105,6 +105,7 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
             "/stats",
             "/progress",
             "/help",
+            "/privacy",
             "/stop",
             "/cancel",
             "/link",
@@ -128,10 +129,14 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
             or user_id in reminders.flows
         )
 
+    privacy_url = website_url.rstrip("/") + "/privacy"
+    privacy_link = (
+        f"Политика обработки персональных данных — {privacy_url}\nПрочитать в чате — /privacy"
+    )
     connect_help = (
         "Открой сайт " + website_url + ", войди в свой аккаунт и в разделе «Словарь» "
         "нажми «Подключить Telegram». Открой полученную ссылку и нажми «Запустить». "
-        "Ссылка действует 10 минут. Пароль от сайта в боте вводить не нужно."
+        "Ссылка действует 10 минут. Пароль от сайта в боте вводить не нужно.\n\n" + privacy_link
     )
 
     async def error(message: Message, user_id: int, exc: BackendError) -> None:
@@ -199,7 +204,7 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
             "📖 Словарь — слова и карточки.\n"
             "📝 Мини-тест — задания и сложные слова.\n"
             "📊 Статистика — результаты обучения.\n\n"
-            "Выбери раздел внизу.",
+            "Выбери раздел внизу.\n\n" + privacy_link,
             reply_markup=MENU,
         )
 
@@ -267,6 +272,21 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
         )
 
     async def action(message: Message, user_id: int, name: str) -> None:
+        if name == "privacy":
+            try:
+                body = await client.privacy_policy()
+            except BackendError:
+                await view.notice(
+                    message, f"Не удалось загрузить политику. Страница на сайте — {privacy_url}"
+                )
+                return
+            await view.notice(
+                message,
+                "Политика обработки персональных данных\n\n"
+                + re.sub(r"^## ", "", body, flags=re.MULTILINE).strip()
+                + f"\n\n{privacy_url}",
+            )
+            return
         if name == "help":
             send = view.notice if studying(user_id) else view.show
             await send(
@@ -279,7 +299,7 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
                 "/link — подключить аккаунт сайта\n"
                 "/talk — поговорить с Эммой и получить исправления\n"
                 "/reminders — настроить напоминания\n\n"
-                "Слова и результаты общие с сайтом."
+                "Слова и результаты общие с сайтом.\n\n" + privacy_link
                 + ("\n\nЗадание остаётся выше — можно продолжить." if studying(user_id) else ""),
                 reply_markup=MENU,
             )
@@ -357,8 +377,9 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
             flows[user_id] = flow
             await view.show(
                 message,
-                "💬 Разговор с Эммой\n\nВыбери сценарий и пиши по-английски. "
-                "Эмма ответит и объяснит ошибки.",
+                "💬 Разговор с Эммой\n\nЭмма — ИИ-собеседница. Твои сообщения и история этого "
+                "диалога отправляются в DeepSeek через OpenRouter для ответов и исправлений. "
+                "Подробнее — /privacy.\n\nВыбери сценарий и пиши по-английски.",
                 reply_markup=keyboard(
                     [[(s.title, f"talkstart:{flow.ticket}:{s.code}")] for s in scenarios]
                 ),
@@ -392,6 +413,7 @@ def make_connected_router(client: BackendClient, website_url: str) -> Router:
             "review",
             "difficult",
             "help",
+            "privacy",
             "link",
             "cancel",
             "stop",

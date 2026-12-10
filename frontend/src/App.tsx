@@ -13,12 +13,14 @@ import { TopicPage } from './pages/TopicPage'
 import { VocabularyPage } from './pages/VocabularyPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { PlacementPage } from './pages/PlacementPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

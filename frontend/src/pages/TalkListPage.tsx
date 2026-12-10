@@ -8,6 +8,7 @@ import {
   type Scenario,
 } from '../api/ai'
 import { useApi } from '../hooks/useApi'
+import { EmmaNotice } from '../components/EmmaNotice'
 
 type Data = { scenarios: Scenario[]; dialogs: DialogSummary[] }
 
@@ -48,10 +49,11 @@ export function TalkListPage() {
       <header className="stack">
         <h1>Разговор с носителем языка</h1>
         <p className="muted">
-          Emma — виртуальная собеседница из Лондона. Она говорит на вашем уровне, а ошибки в ваших
-          сообщениях отмечаются отдельно и учитываются в плане занятий.
+          Выберите тему для практики. Эмма поддержит разговор на вашем уровне английского, а
+          исправления помогут подобрать задания для плана занятий.
         </p>
       </header>
+      <EmmaNotice />
 
       {startError && (
         <p className="alert" role="alert">
